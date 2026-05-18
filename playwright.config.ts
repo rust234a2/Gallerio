@@ -8,9 +8,10 @@ export default defineConfig({
     trace: "on-first-retry"
   },
   webServer: {
-    command: "npm run dev",
+    command:
+      "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$env:DATABASE_URL='file:./e2e.db'; $env:UPLOAD_DIR='./tmp-e2e-uploads'; npm run test:e2e:setup; npm run dev\"",
     url: "http://127.0.0.1:3000/submit",
-    reuseExistingServer: true
+    reuseExistingServer: false
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },

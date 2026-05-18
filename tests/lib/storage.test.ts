@@ -49,6 +49,22 @@ describe("LocalImageStorage", () => {
 
     expect(result).toEqual(Buffer.from([4, 5, 6]));
   });
+
+  it("deletes stored files by basename", async () => {
+    const storage = new LocalImageStorage(root);
+    await fs.mkdir(root, { recursive: true });
+    await fs.writeFile(path.join(root, "WORK123.jpg"), Buffer.from([1, 2, 3]));
+
+    await storage.delete("../WORK123.jpg");
+
+    await expect(fs.stat(path.join(root, "WORK123.jpg"))).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
+  it("ignores missing files during delete", async () => {
+    const storage = new LocalImageStorage(root);
+
+    await expect(storage.delete("missing.jpg")).resolves.toBeUndefined();
+  });
 });
 
 describe("isMissingImageFileError", () => {

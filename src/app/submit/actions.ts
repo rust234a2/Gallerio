@@ -14,6 +14,7 @@ type SubmitState = {
 } | null;
 
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
+const MAX_TOTAL_SIZE = 100 * 1024 * 1024;
 const MAX_CODE_ATTEMPTS = 5;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
@@ -31,41 +32,68 @@ function createRandomSubmissionCode() {
   return createSubmissionCode(new Date(), crypto.randomBytes(4).toString("hex"));
 }
 
-async function createWorkForFile(input: SubmissionInput, file: File) {
+async function createUniqueSubmissionCodes(count: number) {
   for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt += 1) {
-    const code = createRandomSubmissionCode();
-    const existing = await prisma.work.findUnique({
-      where: { submissionCode: code },
-      select: { id: true }
-    });
-
-    if (existing) {
-      continue;
+    const codes = new Set<string>();
+    while (codes.size < count) {
+      codes.add(createRandomSubmissionCode());
     }
 
-    const stored = await imageStorage.save(file, code);
+    const codeList = [...codes];
+    const existing = await prisma.work.findMany({
+      where: { submissionCode: { in: codeList } },
+      select: { submissionCode: true }
+    });
 
-    try {
-      await prisma.work.create({
-        data: {
-          submissionCode: code,
-          title: input.title,
-          track: input.track,
-          authorName: input.authorName,
-          contact: input.contact,
-          imagePath: stored.imagePath,
-          originalFilename: stored.originalFilename
-        }
-      });
-      return code;
-    } catch (error) {
-      if (!isUniqueConstraintError(error)) {
-        throw error;
-      }
+    if (existing.length === 0) {
+      return codeList;
     }
   }
 
-  throw new Error("Unable to create a unique submission code");
+  throw new Error("Unable to create unique submission codes");
+}
+
+async function cleanupStoredImages(imagePaths: string[]) {
+  await Promise.allSettled(imagePaths.map((imagePath) => imageStorage.delete(imagePath)));
+}
+
+async function saveAndCreateWorks(input: SubmissionInput, files: File[]) {
+  for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt += 1) {
+    const codes = await createUniqueSubmissionCodes(files.length);
+    const storedImages: Array<Awaited<ReturnType<typeof imageStorage.save>>> = [];
+
+    try {
+      for (const [index, file] of files.entries()) {
+        storedImages.push(await imageStorage.save(file, codes[index]));
+      }
+
+      await prisma.$transaction(
+        storedImages.map((stored, index) =>
+          prisma.work.create({
+            data: {
+              submissionCode: codes[index],
+              title: input.title,
+              track: input.track,
+              authorName: input.authorName,
+              contact: input.contact,
+              imagePath: stored.imagePath,
+              originalFilename: stored.originalFilename
+            }
+          })
+        )
+      );
+
+      return codes;
+    } catch (error) {
+      await cleanupStoredImages(storedImages.map((stored) => stored.imagePath));
+      if (isUniqueConstraintError(error)) {
+        continue;
+      }
+      throw error;
+    }
+  }
+
+  throw new Error("Unable to create unique submission codes");
 }
 
 export async function submitWorks(_prevState: SubmitState, formData: FormData): Promise<SubmitState> {
@@ -85,6 +113,11 @@ export async function submitWorks(_prevState: SubmitState, formData: FormData): 
     return { ok: false, message: "请至少上传一张照片" };
   }
 
+  const totalSize = files.reduce((sum, file) => sum + file.size, 0);
+  if (totalSize > MAX_TOTAL_SIZE) {
+    return { ok: false, message: "照片总大小不能超过 100MB" };
+  }
+
   for (const file of files) {
     if (!ALLOWED_TYPES.has(file.type)) {
       return { ok: false, message: "仅支持 JPG、PNG、WEBP 图片" };
@@ -94,10 +127,7 @@ export async function submitWorks(_prevState: SubmitState, formData: FormData): 
     }
   }
 
-  const codes: string[] = [];
-  for (const file of files) {
-    codes.push(await createWorkForFile(parsed.data, file));
-  }
+  const codes = await saveAndCreateWorks(parsed.data, files);
 
   redirect(`/submit/success?codes=${encodeURIComponent(codes.join(","))}`);
 }

@@ -38,6 +38,10 @@ export class LocalImageStorage implements ImageStorage {
   async read(imagePath: string): Promise<Buffer> {
     return fs.readFile(path.join(/* turbopackIgnore: true */ this.root, path.basename(imagePath)));
   }
+
+  async delete(imagePath: string): Promise<void> {
+    await fs.rm(path.join(/* turbopackIgnore: true */ this.root, path.basename(imagePath)), { force: true });
+  }
 }
 
 export const imageStorage = new LocalImageStorage(process.env.UPLOAD_DIR || "./uploads");
