@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Camera, Images, Send, Sparkles } from "lucide-react";
-import { PhotoCard } from "@/components/public/photo-card";
+import { PublicPhotoCard } from "@/components/public/photo-card";
 import { getRandomHomepageWorks } from "@/lib/public-works";
 
 export const dynamic = "force-dynamic";
@@ -50,7 +50,7 @@ export default async function HomePage() {
         {works.length > 0 ? (
           <div className="public-photo-grid">
             {works.map((work) => (
-              <PhotoCard key={work.id} work={work} />
+              <PublicPhotoCard key={work.id} work={work} />
             ))}
           </div>
         ) : (
