@@ -5,3 +5,11 @@ node_modules/
 dist/
 build/
 .worktrees/
+.next/
+coverage/
+playwright-report/
+test-results/
+uploads/*
+!uploads/.gitkeep
+prisma/dev.db
+prisma/dev.db-journal
