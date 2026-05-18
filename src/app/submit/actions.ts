@@ -28,6 +28,10 @@ function isUniqueConstraintError(error: unknown) {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 }
 
+function isStorageCollisionError(error: unknown) {
+  return error instanceof Error && "code" in error && error.code === "EEXIST";
+}
+
 function createRandomSubmissionCode() {
   return createSubmissionCode(new Date(), crypto.randomBytes(4).toString("hex"));
 }
@@ -86,7 +90,7 @@ async function saveAndCreateWorks(input: SubmissionInput, files: File[]) {
       return codes;
     } catch (error) {
       await cleanupStoredImages(storedImages.map((stored) => stored.imagePath));
-      if (isUniqueConstraintError(error)) {
+      if (isUniqueConstraintError(error) || isStorageCollisionError(error)) {
         continue;
       }
       throw error;

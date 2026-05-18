@@ -27,7 +27,7 @@ export class LocalImageStorage implements ImageStorage {
     const bytes = Buffer.from(await file.arrayBuffer());
 
     await fs.mkdir(this.root, { recursive: true });
-    await fs.writeFile(path.join(/* turbopackIgnore: true */ this.root, imagePath), bytes);
+    await fs.writeFile(path.join(/* turbopackIgnore: true */ this.root, imagePath), bytes, { flag: "wx" });
 
     return {
       imagePath,

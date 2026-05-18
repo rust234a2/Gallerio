@@ -24,6 +24,17 @@ describe("LocalImageStorage", () => {
     await expect(fs.readFile(path.join(root, "WORK123.jpg"))).resolves.toEqual(Buffer.from([1, 2, 3]));
   });
 
+  it("rejects duplicate work codes without overwriting existing bytes", async () => {
+    const storage = new LocalImageStorage(root);
+
+    await storage.save(new File([new Uint8Array([1, 2, 3])], "first.JPG", { type: "image/jpeg" }), "WORK123");
+    await expect(
+      storage.save(new File([new Uint8Array([9, 9, 9])], "second.JPG", { type: "image/jpeg" }), "WORK123")
+    ).rejects.toMatchObject({ code: "EEXIST" });
+
+    await expect(fs.readFile(path.join(root, "WORK123.jpg"))).resolves.toEqual(Buffer.from([1, 2, 3]));
+  });
+
   it("rejects unsupported image types", async () => {
     const storage = new LocalImageStorage(root);
     const file = new File([new Uint8Array([1, 2, 3])], "photo.gif", { type: "image/gif" });
