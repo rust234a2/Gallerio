@@ -1,0 +1,16 @@
+import Image from "next/image";
+import type { PublicWork } from "@/lib/public-works";
+import { TRACK_LABELS } from "@/lib/tracks";
+
+export function PhotoCard({ work }: { work: PublicWork }) {
+  return (
+    <article className="public-photo-card">
+      <Image src={`/api/images/${work.id}`} alt={work.title} width={800} height={600} sizes="(max-width: 720px) 100vw, 33vw" />
+      <div>
+        <span>{TRACK_LABELS[work.track]}</span>
+        <h3>{work.title}</h3>
+        <p>{work.authorName}</p>
+      </div>
+    </article>
+  );
+}
