@@ -4,5 +4,9 @@ export function createSubmissionCode(date: Date, randomSegment: string) {
   const dd = String(date.getUTCDate()).padStart(2, "0");
   const segment = randomSegment.trim().toUpperCase();
 
+  if (!/^[A-Z0-9]+$/.test(segment)) {
+    throw new Error("Submission code segment must be alphanumeric");
+  }
+
   return `G${yyyy}${mm}${dd}-${segment}`;
 }
