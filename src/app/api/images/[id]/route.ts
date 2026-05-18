@@ -12,6 +12,10 @@ const CONTENT_TYPES: Record<string, string> = {
 
 export const runtime = "nodejs";
 
+export function isMissingImageFileError(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === "ENOENT";
+}
+
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const work = await prisma.work.findUnique({
@@ -27,7 +31,16 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return new NextResponse(null, { status: 404 });
   }
 
-  const image = await imageStorage.read(work.imagePath);
+  let image: Buffer;
+  try {
+    image = await imageStorage.read(work.imagePath);
+  } catch (error) {
+    if (isMissingImageFileError(error)) {
+      return new NextResponse(null, { status: 404 });
+    }
+    throw error;
+  }
+
   const body = Uint8Array.from(image);
   const contentType = CONTENT_TYPES[path.extname(work.imagePath).toLowerCase()] || "application/octet-stream";
 

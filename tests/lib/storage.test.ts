@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { isMissingImageFileError } from "@/app/api/images/[id]/route";
 import { LocalImageStorage } from "@/lib/local-storage";
 
 const root = path.join(process.cwd(), "tmp-test-uploads");
@@ -30,6 +31,15 @@ describe("LocalImageStorage", () => {
     await expect(storage.save(file, "WORK123")).rejects.toThrow("Unsupported image type");
   });
 
+  it("rejects unsafe work codes", async () => {
+    const storage = new LocalImageStorage(root);
+    const file = new File([new Uint8Array([1, 2, 3])], "photo.JPG", { type: "image/jpeg" });
+
+    await expect(storage.save(file, "../outside")).rejects.toThrow("Invalid work code");
+    await expect(storage.save(file, "nested/path")).rejects.toThrow("Invalid work code");
+    await expect(storage.save(file, "")).rejects.toThrow("Invalid work code");
+  });
+
   it("reads only the basename of an image path", async () => {
     const storage = new LocalImageStorage(root);
     await fs.mkdir(root, { recursive: true });
@@ -38,5 +48,19 @@ describe("LocalImageStorage", () => {
     const result = await storage.read("../WORK123.png");
 
     expect(result).toEqual(Buffer.from([4, 5, 6]));
+  });
+});
+
+describe("isMissingImageFileError", () => {
+  it("identifies missing file errors", () => {
+    const error = Object.assign(new Error("missing"), { code: "ENOENT" });
+
+    expect(isMissingImageFileError(error)).toBe(true);
+  });
+
+  it("does not classify unexpected errors as missing files", () => {
+    const error = Object.assign(new Error("permission denied"), { code: "EACCES" });
+
+    expect(isMissingImageFileError(error)).toBe(false);
   });
 });
