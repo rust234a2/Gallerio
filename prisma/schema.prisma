@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Track {
+  portrait
+  landscape
+  documentary
+}
+
+model Work {
+  id                   String   @id @default(cuid())
+  submissionCode       String   @unique
+  title                String
+  track                Track
+  authorName           String
+  contact              String
+  imagePath            String
+  originalFilename     String
+  score                Int?
+  privateComment       String?
+  isStarred            Boolean  @default(false)
+  allowHomepageDisplay Boolean  @default(true)
+  isSelected           Boolean  @default(false)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([track, score])
+  @@index([allowHomepageDisplay])
+  @@index([isSelected])
+  @@index([isStarred])
+}
+
+model Administrator {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
