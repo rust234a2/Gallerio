@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import type { Prisma, Track, Work } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { isTrack } from "@/lib/tracks";
 import { workAdminUpdateSchema, type WorkAdminUpdateInput } from "@/lib/validation";
@@ -84,4 +84,35 @@ export async function updateWork(workId: string, input: WorkAdminUpdateInput) {
     where: { id: workId },
     data: buildWorkUpdateData(input)
   });
+}
+
+type RankableWork = {
+  score: number | null;
+  createdAt: Date;
+  submissionCode: string;
+};
+
+export type RankingsByTrack = Partial<Record<Track, Work[]>>;
+
+export function sortRankedWorks<T extends RankableWork>(works: T[]) {
+  return [...works]
+    .filter((work) => work.score !== null)
+    .sort((a, b) => {
+      if (b.score !== a.score) return (b.score ?? 0) - (a.score ?? 0);
+      return a.createdAt.getTime() - b.createdAt.getTime();
+    });
+}
+
+export async function getRankingsByTrack(): Promise<RankingsByTrack> {
+  const works = await prisma.work.findMany({
+    where: { score: { not: null } },
+    orderBy: [{ track: "asc" }, { score: "desc" }, { createdAt: "asc" }]
+  });
+
+  return works.reduce<RankingsByTrack>((groups, work) => {
+    const trackWorks = groups[work.track] ?? [];
+    groups[work.track] = trackWorks;
+    trackWorks.push(work);
+    return groups;
+  }, {});
 }
