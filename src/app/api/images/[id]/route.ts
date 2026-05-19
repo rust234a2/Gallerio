@@ -47,7 +47,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   return new NextResponse(body, {
     headers: {
       "content-type": contentType,
-      "cache-control": "public, max-age=3600"
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff"
     }
   });
 }

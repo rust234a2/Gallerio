@@ -5,6 +5,7 @@ import { isMissingImageFileError } from "@/app/api/images/[id]/route";
 import { LocalImageStorage } from "@/lib/local-storage";
 
 const root = path.join(process.cwd(), "tmp-test-uploads");
+const jpegBytes = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
 
 afterEach(async () => {
   await fs.rm(root, { recursive: true, force: true });
@@ -13,7 +14,7 @@ afterEach(async () => {
 describe("LocalImageStorage", () => {
   it("stores files with stable generated names", async () => {
     const storage = new LocalImageStorage(root);
-    const file = new File([new Uint8Array([1, 2, 3])], "photo.JPG", { type: "image/jpeg" });
+    const file = new File([jpegBytes], "photo.JPG", { type: "image/jpeg" });
 
     const result = await storage.save(file, "WORK123");
 
@@ -21,18 +22,18 @@ describe("LocalImageStorage", () => {
       originalFilename: "photo.JPG",
       imagePath: "WORK123.jpg"
     });
-    await expect(fs.readFile(path.join(root, "WORK123.jpg"))).resolves.toEqual(Buffer.from([1, 2, 3]));
+    await expect(fs.readFile(path.join(root, "WORK123.jpg"))).resolves.toEqual(Buffer.from(jpegBytes));
   });
 
   it("rejects duplicate work codes without overwriting existing bytes", async () => {
     const storage = new LocalImageStorage(root);
 
-    await storage.save(new File([new Uint8Array([1, 2, 3])], "first.JPG", { type: "image/jpeg" }), "WORK123");
+    await storage.save(new File([jpegBytes], "first.JPG", { type: "image/jpeg" }), "WORK123");
     await expect(
-      storage.save(new File([new Uint8Array([9, 9, 9])], "second.JPG", { type: "image/jpeg" }), "WORK123")
+      storage.save(new File([new Uint8Array([0xff, 0xd8, 0xff, 9, 9, 9])], "second.JPG", { type: "image/jpeg" }), "WORK123")
     ).rejects.toMatchObject({ code: "EEXIST" });
 
-    await expect(fs.readFile(path.join(root, "WORK123.jpg"))).resolves.toEqual(Buffer.from([1, 2, 3]));
+    await expect(fs.readFile(path.join(root, "WORK123.jpg"))).resolves.toEqual(Buffer.from(jpegBytes));
   });
 
   it("rejects unsupported image types", async () => {
@@ -42,9 +43,16 @@ describe("LocalImageStorage", () => {
     await expect(storage.save(file, "WORK123")).rejects.toThrow("Unsupported image type");
   });
 
-  it("rejects unsafe work codes", async () => {
+  it("rejects files with spoofed image MIME types", async () => {
     const storage = new LocalImageStorage(root);
     const file = new File([new Uint8Array([1, 2, 3])], "photo.JPG", { type: "image/jpeg" });
+
+    await expect(storage.save(file, "WORK123")).rejects.toThrow("Invalid image content");
+  });
+
+  it("rejects unsafe work codes", async () => {
+    const storage = new LocalImageStorage(root);
+    const file = new File([jpegBytes], "photo.JPG", { type: "image/jpeg" });
 
     await expect(storage.save(file, "../outside")).rejects.toThrow("Invalid work code");
     await expect(storage.save(file, "nested/path")).rejects.toThrow("Invalid work code");

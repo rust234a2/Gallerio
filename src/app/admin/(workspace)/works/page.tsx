@@ -1,7 +1,7 @@
 import { WorkCard } from "@/components/admin/work-card";
 import { WorkEditor } from "@/components/admin/work-editor";
 import { TRACK_LABELS, TRACKS } from "@/lib/tracks";
-import { getAdminWorks, type AdminWorkFilters } from "@/lib/work-service";
+import { getAdminWorksPage, type AdminWorkFilters } from "@/lib/work-service";
 
 type AdminWorksSearchParams = AdminWorkFilters & {
   work?: string;
@@ -20,9 +20,25 @@ function buildWorkHref(params: AdminWorksSearchParams, workId: string) {
   return `/admin/works?${nextParams.toString()}`;
 }
 
+function buildPageHref(params: AdminWorksSearchParams, page: number) {
+  const nextParams = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(params)) {
+    if (value && key !== "work" && key !== "page") {
+      nextParams.set(key, String(value));
+    }
+  }
+
+  if (page > 1) {
+    nextParams.set("page", String(page));
+  }
+
+  return `/admin/works${nextParams.size > 0 ? `?${nextParams.toString()}` : ""}`;
+}
+
 export default async function AdminWorksPage({ searchParams }: { searchParams: Promise<AdminWorksSearchParams> }) {
   const params = await searchParams;
-  const works = await getAdminWorks(params);
+  const { hasNextPage, hasPreviousPage, limit, page, works } = await getAdminWorksPage(params);
   const selectedWork = works.find((work) => work.id === params.work) ?? works[0] ?? null;
 
   return (
@@ -32,7 +48,9 @@ export default async function AdminWorksPage({ searchParams }: { searchParams: P
           <p>Administrator workspace</p>
           <h1>Work evaluation</h1>
         </div>
-        <span>{works.length} works</span>
+        <span>
+          Page {page} - {works.length} works
+        </span>
       </header>
 
       <form className="admin-filters">
@@ -84,6 +102,27 @@ export default async function AdminWorksPage({ searchParams }: { searchParams: P
         </div>
         {selectedWork ? <WorkEditor work={selectedWork} /> : <p className="admin-empty">Select a work to evaluate.</p>}
       </div>
+      <nav className="admin-pagination" aria-label="Works pagination">
+        {hasPreviousPage ? (
+          <a className="button secondary" href={buildPageHref(params, page - 1)}>
+            Previous page
+          </a>
+        ) : (
+          <span className="button secondary disabled" aria-disabled="true">
+            Previous page
+          </span>
+        )}
+        <span>Showing up to {limit} works per page</span>
+        {hasNextPage ? (
+          <a className="button secondary" href={buildPageHref(params, page + 1)}>
+            Next page
+          </a>
+        ) : (
+          <span className="button secondary disabled" aria-disabled="true">
+            Next page
+          </span>
+        )}
+      </nav>
     </section>
   );
 }

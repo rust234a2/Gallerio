@@ -11,4 +11,19 @@ describe("sortRankedWorks", () => {
 
     expect(sortRankedWorks(works).map((work) => work.submissionCode)).toEqual(["A", "C", "B"]);
   });
+
+  it("uses submission code as the final deterministic tie breaker", () => {
+    const createdAt = new Date("2026-05-19T10:00:00.000Z");
+    const works = [
+      { score: 92, createdAt, submissionCode: "G20260519-C" },
+      { score: 92, createdAt, submissionCode: "G20260519-A" },
+      { score: 92, createdAt, submissionCode: "G20260519-B" }
+    ];
+
+    expect(sortRankedWorks(works).map((work) => work.submissionCode)).toEqual([
+      "G20260519-A",
+      "G20260519-B",
+      "G20260519-C"
+    ]);
+  });
 });

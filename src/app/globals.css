@@ -483,6 +483,25 @@ textarea {
   padding: 18px;
 }
 
+.admin-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.admin-pagination span:not(.button) {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.button.disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 @media (max-width: 980px) {
   .admin-shell,
   .admin-work-grid,
@@ -512,5 +531,10 @@ textarea {
 
   .admin-toggle-grid {
     grid-template-columns: 1fr;
+  }
+
+  .admin-pagination {
+    align-items: stretch;
+    flex-direction: column;
   }
 }

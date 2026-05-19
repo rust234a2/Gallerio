@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ADMIN_WORKS_DEFAULT_LIMIT, ADMIN_WORKS_MAX_LIMIT, buildWorkUpdateData, getAdminWorks } from "@/lib/work-service";
+import {
+  ADMIN_WORKS_DEFAULT_LIMIT,
+  ADMIN_WORKS_MAX_LIMIT,
+  buildWorkUpdateData,
+  getAdminWorks,
+  getAdminWorksPage,
+  getRankingsByTrack
+} from "@/lib/work-service";
 import { prisma } from "@/lib/db";
 
 vi.mock("@/lib/db", () => ({
@@ -65,5 +72,35 @@ describe("getAdminWorks", () => {
     await getAdminWorks({ limit: "500" });
 
     expect(findMany).toHaveBeenCalledWith(expect.objectContaining({ take: ADMIN_WORKS_MAX_LIMIT }));
+  });
+
+  it("fetches one extra row for pagination state and slices returned works", async () => {
+    findMany.mockResolvedValue(
+      Array.from({ length: ADMIN_WORKS_DEFAULT_LIMIT + 1 }, (_, index) => ({ id: `work-${index}` })) as never
+    );
+
+    const result = await getAdminWorksPage({ page: "2" });
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        take: ADMIN_WORKS_DEFAULT_LIMIT + 1,
+        skip: ADMIN_WORKS_DEFAULT_LIMIT
+      })
+    );
+    expect(result.works).toHaveLength(ADMIN_WORKS_DEFAULT_LIMIT);
+    expect(result.hasNextPage).toBe(true);
+    expect(result.hasPreviousPage).toBe(true);
+  });
+});
+
+describe("getRankingsByTrack", () => {
+  it("uses a stable submission-code tie breaker in the database query", async () => {
+    await getRankingsByTrack();
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        orderBy: [{ track: "asc" }, { score: "desc" }, { createdAt: "asc" }, { submissionCode: "asc" }]
+      })
+    );
   });
 });

@@ -24,8 +24,33 @@ describe("admin export route", () => {
 
     expect(findMany).toHaveBeenCalledWith({
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      take: 10000
+      take: 10001
     });
     expect(response.headers.get("x-admin-export-limit")).toBe("10000");
+    expect(response.headers.get("x-admin-export-truncated")).toBe("false");
+  });
+
+  it("adds a visible CSV warning row when the export is truncated", async () => {
+    findMany.mockResolvedValue(
+      Array.from({ length: 10001 }, (_, index) => ({
+        submissionCode: `G20260519-${String(index).padStart(8, "0")}`,
+        title: "Title",
+        track: "portrait",
+        authorName: "Author",
+        contact: "author@example.com",
+        score: null,
+        privateComment: null,
+        isStarred: false,
+        allowHomepageDisplay: true,
+        isSelected: false,
+        createdAt: new Date("2026-05-19T00:00:00.000Z")
+      }))
+    );
+
+    const response = await GET();
+    const body = await response.text();
+
+    expect(response.headers.get("x-admin-export-truncated")).toBe("true");
+    expect(body).toContain('"EXPORT_LIMIT_REACHED: only the first 10000 rows are included"');
   });
 });

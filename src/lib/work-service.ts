@@ -32,6 +32,29 @@ function getAdminWorksSkip(filters: AdminWorkFilters, take: number) {
   return page && page > 1 ? (page - 1) * take : undefined;
 }
 
+function getAdminWorksPageNumber(filters: AdminWorkFilters) {
+  return parsePositiveInteger(filters.page) ?? 1;
+}
+
+function buildAdminWorksWhere(filters: AdminWorkFilters): Prisma.WorkWhereInput {
+  const query = filters.query?.trim();
+
+  return {
+    track: filters.track && isTrack(filters.track) ? filters.track : undefined,
+    score: filters.scoreStatus === "scored" ? { not: null } : filters.scoreStatus === "unscored" ? null : undefined,
+    isStarred: filters.starred === "true" ? true : undefined,
+    allowHomepageDisplay: filters.homepage === "true" ? true : filters.homepage === "false" ? false : undefined,
+    isSelected: filters.selected === "true" ? true : undefined,
+    OR: query
+      ? [
+          { title: { contains: query } },
+          { authorName: { contains: query } },
+          { submissionCode: { contains: query } }
+        ]
+      : undefined
+  };
+}
+
 export function buildWorkUpdateData(input: WorkAdminUpdateInput): Prisma.WorkUpdateInput {
   const parsed = workAdminUpdateSchema.safeParse(input);
 
@@ -54,29 +77,33 @@ export function buildWorkUpdateData(input: WorkAdminUpdateInput): Prisma.WorkUpd
 }
 
 export async function getAdminWorks(filters: AdminWorkFilters = {}) {
-  const query = filters.query?.trim();
   const take = getAdminWorksLimit(filters.limit);
-  const where: Prisma.WorkWhereInput = {
-    track: filters.track && isTrack(filters.track) ? filters.track : undefined,
-    score: filters.scoreStatus === "scored" ? { not: null } : filters.scoreStatus === "unscored" ? null : undefined,
-    isStarred: filters.starred === "true" ? true : undefined,
-    allowHomepageDisplay: filters.homepage === "true" ? true : filters.homepage === "false" ? false : undefined,
-    isSelected: filters.selected === "true" ? true : undefined,
-    OR: query
-      ? [
-          { title: { contains: query } },
-          { authorName: { contains: query } },
-          { submissionCode: { contains: query } }
-        ]
-      : undefined
-  };
 
   return prisma.work.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
+    where: buildAdminWorksWhere(filters),
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take,
     skip: getAdminWorksSkip(filters, take)
   });
+}
+
+export async function getAdminWorksPage(filters: AdminWorkFilters = {}) {
+  const limit = getAdminWorksLimit(filters.limit);
+  const page = getAdminWorksPageNumber(filters);
+  const rows = await prisma.work.findMany({
+    where: buildAdminWorksWhere(filters),
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: limit + 1,
+    skip: page > 1 ? (page - 1) * limit : undefined
+  });
+
+  return {
+    works: rows.slice(0, limit),
+    page,
+    limit,
+    hasNextPage: rows.length > limit,
+    hasPreviousPage: page > 1
+  };
 }
 
 export async function updateWork(workId: string, input: WorkAdminUpdateInput) {
@@ -99,14 +126,16 @@ export function sortRankedWorks<T extends RankableWork>(works: T[]) {
     .filter((work) => work.score !== null)
     .sort((a, b) => {
       if (b.score !== a.score) return (b.score ?? 0) - (a.score ?? 0);
-      return a.createdAt.getTime() - b.createdAt.getTime();
+      const createdAtOrder = a.createdAt.getTime() - b.createdAt.getTime();
+      if (createdAtOrder !== 0) return createdAtOrder;
+      return a.submissionCode.localeCompare(b.submissionCode);
     });
 }
 
 export async function getRankingsByTrack(): Promise<RankingsByTrack> {
   const works = await prisma.work.findMany({
     where: { score: { not: null } },
-    orderBy: [{ track: "asc" }, { score: "desc" }, { createdAt: "asc" }]
+    orderBy: [{ track: "asc" }, { score: "desc" }, { createdAt: "asc" }, { submissionCode: "asc" }]
   });
 
   return works.reduce<RankingsByTrack>((groups, work) => {

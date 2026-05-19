@@ -15,3 +15,23 @@ test("participant can submit one photo without seeing evaluation data", async ({
   await expect(page.getByText("评分")).toHaveCount(0);
   await expect(page.getByText("标星")).toHaveCount(0);
 });
+
+test("administrator can access workspace, ranking, and export", async ({ page }) => {
+  await page.goto("/admin/login", { waitUntil: "domcontentloaded" });
+  await page.locator("#username").fill("admin");
+  await page.locator("#password").fill("admin123456");
+  await page.locator('button[type="submit"]').click();
+
+  await expect(page).toHaveURL(/\/admin\/works/);
+  await expect(page.getByRole("heading", { name: "Work evaluation" })).toBeVisible();
+
+  await page.goto("/admin/ranking", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("heading", { name: "Rankings" })).toBeVisible();
+
+  await page.goto("/admin/works", { waitUntil: "domcontentloaded" });
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: "Export" }).click()
+  ]);
+  expect(download.suggestedFilename()).toBe("gallerio-works.csv");
+});
