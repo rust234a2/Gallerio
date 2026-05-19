@@ -51,6 +51,6 @@ describe("admin export route", () => {
     const body = await response.text();
 
     expect(response.headers.get("x-admin-export-truncated")).toBe("true");
-    expect(body).toContain('"EXPORT_LIMIT_REACHED: only the first 10000 rows are included"');
+    expect(body).toContain('"导出数量已达上限：仅包含前 10000 条记录"');
   });
 });

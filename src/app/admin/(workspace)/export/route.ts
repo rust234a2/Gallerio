@@ -18,17 +18,17 @@ export async function GET() {
   const exportedWorks = works.slice(0, ADMIN_EXPORT_LIMIT);
 
   const header = [
-    "submissionCode",
-    "title",
-    "track",
-    "authorName",
-    "contact",
-    "score",
-    "privateComment",
-    "isStarred",
-    "allowHomepageDisplay",
-    "isSelected",
-    "createdAt"
+    "投稿编号",
+    "作品标题",
+    "赛道",
+    "作者姓名",
+    "联系方式",
+    "评分",
+    "内部备注",
+    "是否标星",
+    "是否允许首页展示",
+    "是否入选",
+    "投稿时间"
   ];
   const rows = exportedWorks.map((work) => [
     work.submissionCode,
@@ -44,7 +44,7 @@ export async function GET() {
     work.createdAt.toISOString()
   ]);
   const warningRows = isTruncated
-    ? [[`EXPORT_LIMIT_REACHED: only the first ${ADMIN_EXPORT_LIMIT} rows are included`, "", "", "", "", "", "", "", "", "", ""]]
+    ? [[`导出数量已达上限：仅包含前 ${ADMIN_EXPORT_LIMIT} 条记录`, "", "", "", "", "", "", "", "", "", ""]]
     : [];
 
   return new NextResponse(buildCsv([header, ...rows, ...warningRows]), {

@@ -45,23 +45,23 @@ export default async function AdminWorksPage({ searchParams }: { searchParams: P
     <section className="admin-workbench">
       <header className="admin-page-header">
         <div>
-          <p>Administrator workspace</p>
-          <h1>Work evaluation</h1>
+          <p>管理员工作台</p>
+          <h1>作品评选</h1>
         </div>
         <span>
-          Page {page} - {works.length} works
+          第 {page} 页 · 本页 {works.length} 件作品
         </span>
       </header>
 
       <form className="admin-filters">
         <div className="field">
-          <label htmlFor="query">Search</label>
-          <input id="query" name="query" placeholder="Title, author, or code" defaultValue={params.query || ""} />
+          <label htmlFor="query">搜索</label>
+          <input id="query" name="query" placeholder="标题、作者或编号" defaultValue={params.query || ""} />
         </div>
         <div className="field">
-          <label htmlFor="track">Track</label>
+          <label htmlFor="track">赛道</label>
           <select id="track" name="track" defaultValue={params.track || ""}>
-            <option value="">All tracks</option>
+            <option value="">全部赛道</option>
             {TRACKS.map((track) => (
               <option key={track} value={track}>
                 {TRACK_LABELS[track]}
@@ -70,56 +70,56 @@ export default async function AdminWorksPage({ searchParams }: { searchParams: P
           </select>
         </div>
         <div className="field">
-          <label htmlFor="scoreStatus">Score status</label>
+          <label htmlFor="scoreStatus">评分状态</label>
           <select id="scoreStatus" name="scoreStatus" defaultValue={params.scoreStatus || ""}>
-            <option value="">All scores</option>
-            <option value="unscored">Unscored</option>
-            <option value="scored">Scored</option>
+            <option value="">全部评分</option>
+            <option value="unscored">未评分</option>
+            <option value="scored">已评分</option>
           </select>
         </div>
         <div className="field">
-          <label htmlFor="homepage">Homepage</label>
+          <label htmlFor="homepage">首页展示</label>
           <select id="homepage" name="homepage" defaultValue={params.homepage || ""}>
-            <option value="">Any</option>
-            <option value="true">Visible</option>
-            <option value="false">Hidden</option>
+            <option value="">不限</option>
+            <option value="true">展示</option>
+            <option value="false">隐藏</option>
           </select>
         </div>
         <button className="button" type="submit">
-          Filter
+          筛选
         </button>
       </form>
 
       <div className="admin-work-grid">
-        <div className="admin-list" aria-label="Works">
+        <div className="admin-list" aria-label="作品列表">
           {works.length > 0 ? (
             works.map((work) => (
               <WorkCard key={work.id} href={buildWorkHref(params, work.id)} isActive={selectedWork?.id === work.id} work={work} />
             ))
           ) : (
-            <p className="admin-empty">No works match these filters.</p>
+            <p className="admin-empty">没有符合条件的作品。</p>
           )}
         </div>
-        {selectedWork ? <WorkEditor work={selectedWork} /> : <p className="admin-empty">Select a work to evaluate.</p>}
+        {selectedWork ? <WorkEditor work={selectedWork} /> : <p className="admin-empty">请选择一件作品进行评审。</p>}
       </div>
-      <nav className="admin-pagination" aria-label="Works pagination">
+      <nav className="admin-pagination" aria-label="作品分页">
         {hasPreviousPage ? (
           <a className="button secondary" href={buildPageHref(params, page - 1)}>
-            Previous page
+            上一页
           </a>
         ) : (
           <span className="button secondary disabled" aria-disabled="true">
-            Previous page
+            上一页
           </span>
         )}
-        <span>Showing up to {limit} works per page</span>
+        <span>每页最多显示 {limit} 件作品</span>
         {hasNextPage ? (
           <a className="button secondary" href={buildPageHref(params, page + 1)}>
-            Next page
+            下一页
           </a>
         ) : (
           <span className="button secondary disabled" aria-disabled="true">
-            Next page
+            下一页
           </span>
         )}
       </nav>

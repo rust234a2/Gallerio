@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Gallerio Photography Contest",
-  description: "Photography contest submission, gallery, and evaluation platform"
+  title: "Gallerio 摄影比赛",
+  description: "摄影比赛投稿、公开展示与管理员评选平台"
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

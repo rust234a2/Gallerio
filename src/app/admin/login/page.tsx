@@ -11,7 +11,7 @@ export default function AdminLoginPage() {
   return (
     <main className="page">
       <section className="public-title-block">
-        <p>Gallerio Admin</p>
+        <p>Gallerio 管理后台</p>
         <h1>管理员登录</h1>
       </section>
       <form action={formAction} style={{ display: "grid", gap: 16, maxWidth: 420 }}>

@@ -23,11 +23,11 @@ export function WorkCard({ href, isActive, work }: { href: string; isActive: boo
           <p className="admin-code">{work.submissionCode}</p>
         </div>
         <div className="admin-card-footer">
-          <strong>{work.score === null ? "Unscored" : `${work.score}`}</strong>
-          <span className="admin-card-icons" aria-label="Work flags">
-            {work.isStarred ? <Star size={15} fill="currentColor" aria-label="Starred" /> : null}
-            {work.allowHomepageDisplay ? <Eye size={15} aria-label="Homepage display enabled" /> : <EyeOff size={15} aria-label="Homepage display disabled" />}
-            {work.isSelected ? <Trophy size={15} aria-label="Selected" /> : null}
+          <strong>{work.score === null ? "未评分" : `${work.score}`}</strong>
+          <span className="admin-card-icons" aria-label="作品状态">
+            {work.isStarred ? <Star size={15} fill="currentColor" aria-label="已标星" /> : null}
+            {work.allowHomepageDisplay ? <Eye size={15} aria-label="允许首页展示" /> : <EyeOff size={15} aria-label="不在首页展示" />}
+            {work.isSelected ? <Trophy size={15} aria-label="已入选" /> : null}
           </span>
         </div>
       </div>

@@ -7,12 +7,12 @@ export const dynamic = "force-dynamic";
 
 function PublicNav() {
   return (
-    <nav className="public-nav" aria-label="Public navigation">
+    <nav className="public-nav" aria-label="公开页面导航">
       <Link href="/">Gallerio</Link>
       <div>
-        <Link href="/submit">Submit</Link>
-        <Link href="/gallery">Gallery</Link>
-        <Link href="/selected">Selected</Link>
+        <Link href="/submit">投稿</Link>
+        <Link href="/gallery">公开画廊</Link>
+        <Link href="/selected">入选公布</Link>
       </div>
     </nav>
   );
@@ -26,17 +26,17 @@ export default async function HomePage() {
       <PublicNav />
       <section className="public-hero">
         <div>
-          <p>Photography Contest</p>
-          <h1>Share the frame that stayed with you.</h1>
+          <p>摄影比赛</p>
+          <h1>提交你最想被看见的那一张照片。</h1>
           <div className="public-actions">
             <Link className="button" href="/submit">
-              <Send size={18} /> Submit photos
+              <Send size={18} /> 提交作品
             </Link>
             <Link className="button secondary" href="/gallery">
-              <Images size={18} /> View gallery
+              <Images size={18} /> 查看画廊
             </Link>
             <Link className="button secondary" href="/selected">
-              <Sparkles size={18} /> Selected works
+              <Sparkles size={18} /> 入选作品
             </Link>
           </div>
         </div>
@@ -44,8 +44,8 @@ export default async function HomePage() {
       </section>
       <section className="public-section">
         <div className="public-section-heading">
-          <h2>On Display</h2>
-          <Link href="/gallery">See all</Link>
+          <h2>随机展示</h2>
+          <Link href="/gallery">查看全部</Link>
         </div>
         {works.length > 0 ? (
           <div className="public-photo-grid">
@@ -54,7 +54,7 @@ export default async function HomePage() {
             ))}
           </div>
         ) : (
-          <p className="public-empty">No public works are available yet.</p>
+          <p className="public-empty">暂时还没有可公开展示的作品。</p>
         )}
       </section>
     </main>

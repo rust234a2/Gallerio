@@ -23,15 +23,15 @@ test("administrator can access workspace, ranking, and export", async ({ page })
   await page.locator('button[type="submit"]').click();
 
   await expect(page).toHaveURL(/\/admin\/works/);
-  await expect(page.getByRole("heading", { name: "Work evaluation" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "作品评选" })).toBeVisible();
 
   await page.goto("/admin/ranking", { waitUntil: "domcontentloaded" });
-  await expect(page.getByRole("heading", { name: "Rankings" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "作品排名" })).toBeVisible();
 
   await page.goto("/admin/works", { waitUntil: "domcontentloaded" });
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("link", { name: "Export" }).click()
+    page.getByRole("link", { name: "导出" }).click()
   ]);
   expect(download.suggestedFilename()).toBe("gallerio-works.csv");
 });

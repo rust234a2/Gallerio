@@ -9,18 +9,18 @@ export default async function GalleryPage() {
 
   return (
     <main className="public-page">
-      <nav className="public-nav" aria-label="Public navigation">
+      <nav className="public-nav" aria-label="公开页面导航">
         <Link href="/">Gallerio</Link>
         <div>
-          <Link href="/submit">Submit</Link>
-          <Link href="/selected">Selected</Link>
+          <Link href="/submit">投稿</Link>
+          <Link href="/selected">入选公布</Link>
         </div>
       </nav>
       <section className="public-section">
         <div className="public-title-block">
-          <p>Gallery</p>
-          <h1>Display-Eligible Works</h1>
-          <p>This gallery is a public display area and is not final results.</p>
+          <p>公开画廊</p>
+          <h1>可公开展示作品</h1>
+          <p>这里用于展示比赛投稿氛围，不代表最终入选结果。</p>
         </div>
         {works.length > 0 ? (
           <div className="public-photo-grid">
@@ -29,7 +29,7 @@ export default async function GalleryPage() {
             ))}
           </div>
         ) : (
-          <p className="public-empty">No public works are available yet.</p>
+          <p className="public-empty">暂时还没有可公开展示的作品。</p>
         )}
       </section>
     </main>

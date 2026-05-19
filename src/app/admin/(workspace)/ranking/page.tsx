@@ -9,10 +9,10 @@ export default async function AdminRankingPage() {
     <section className="admin-workbench">
       <header className="admin-page-header">
         <div>
-          <p>Administrator workspace</p>
-          <h1>Rankings</h1>
+          <p>管理员工作台</p>
+          <h1>作品排名</h1>
         </div>
-        <span>{hasRankedWorks ? "Scored works" : "No scores"}</span>
+        <span>{hasRankedWorks ? "已评分作品" : "暂无评分"}</span>
       </header>
 
       {hasRankedWorks ? (
@@ -26,11 +26,11 @@ export default async function AdminRankingPage() {
               <table>
                 <thead>
                   <tr>
-                    <th>Rank</th>
-                    <th>Submission code</th>
-                    <th>Title</th>
-                    <th>Author</th>
-                    <th>Score</th>
+                    <th>排名</th>
+                    <th>投稿编号</th>
+                    <th>标题</th>
+                    <th>作者</th>
+                    <th>评分</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -49,7 +49,7 @@ export default async function AdminRankingPage() {
           );
         })
       ) : (
-        <p className="admin-empty">No scored works are available for ranking yet.</p>
+        <p className="admin-empty">暂时还没有可用于排名的已评分作品。</p>
       )}
     </section>
   );
