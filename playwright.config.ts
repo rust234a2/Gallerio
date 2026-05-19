@@ -8,8 +8,7 @@ export default defineConfig({
     trace: "on-first-retry"
   },
   webServer: {
-    command:
-      "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$env:DATABASE_URL='file:./e2e.db'; $env:UPLOAD_DIR='./tmp-e2e-uploads'; npm run test:e2e:setup; npm run dev\"",
+    command: "node scripts/e2e-webserver.mjs",
     url: "http://127.0.0.1:3000/submit",
     reuseExistingServer: false
   },

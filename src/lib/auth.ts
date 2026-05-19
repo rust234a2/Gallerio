@@ -20,6 +20,10 @@ function sessionCookieOptions() {
 
 export function getSecret() {
   const secret = process.env.SESSION_SECRET;
+  return validateSecret(secret);
+}
+
+function validateSecret(secret: string | undefined) {
   if (!secret || secret.length < 24) {
     throw new Error("SESSION_SECRET must be at least 24 characters");
   }
@@ -27,6 +31,7 @@ export function getSecret() {
 }
 
 function createSignature(adminId: string, secret: string) {
+  validateSecret(secret);
   return createHmac("sha256", secret).update(adminId).digest("base64url");
 }
 
@@ -37,11 +42,13 @@ export function signSessionValue(adminId: string, secret = getSecret()) {
 export function verifySessionValue(value: string | undefined | null, secret = getSecret()) {
   if (!value) return null;
 
-  const separator = value.lastIndexOf(".");
-  if (separator <= 0 || separator === value.length - 1) return null;
+  validateSecret(secret);
 
-  const adminId = value.slice(0, separator);
-  const signature = value.slice(separator + 1);
+  const parts = value.split(".");
+  if (parts.length !== 2) return null;
+
+  const [adminId, signature] = parts;
+  if (!adminId || !signature || !/^[A-Za-z0-9_-]+$/.test(signature)) return null;
   const expectedSignature = createSignature(adminId, secret);
 
   try {
@@ -86,5 +93,15 @@ export async function requireAdmin() {
     redirect("/admin/login");
   }
 
-  return adminId;
+  const administrator = await prisma.administrator.findUnique({
+    where: { id: adminId },
+    select: { id: true }
+  });
+
+  if (!administrator) {
+    await clearAdminSession();
+    redirect("/admin/login");
+  }
+
+  return administrator.id;
 }
