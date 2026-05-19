@@ -10,7 +10,27 @@ export type AdminWorkFilters = {
   homepage?: string;
   selected?: string;
   query?: string;
+  limit?: string | number;
+  page?: string | number;
 };
+
+export const ADMIN_WORKS_DEFAULT_LIMIT = 60;
+export const ADMIN_WORKS_MAX_LIMIT = 100;
+
+function parsePositiveInteger(value: string | number | undefined) {
+  const parsed = typeof value === "number" ? value : Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+function getAdminWorksLimit(limit: AdminWorkFilters["limit"]) {
+  const parsed = parsePositiveInteger(limit);
+  return Math.min(parsed ?? ADMIN_WORKS_DEFAULT_LIMIT, ADMIN_WORKS_MAX_LIMIT);
+}
+
+function getAdminWorksSkip(filters: AdminWorkFilters, take: number) {
+  const page = parsePositiveInteger(filters.page);
+  return page && page > 1 ? (page - 1) * take : undefined;
+}
 
 export function buildWorkUpdateData(input: WorkAdminUpdateInput): Prisma.WorkUpdateInput {
   const parsed = workAdminUpdateSchema.safeParse(input);
@@ -35,6 +55,7 @@ export function buildWorkUpdateData(input: WorkAdminUpdateInput): Prisma.WorkUpd
 
 export async function getAdminWorks(filters: AdminWorkFilters = {}) {
   const query = filters.query?.trim();
+  const take = getAdminWorksLimit(filters.limit);
   const where: Prisma.WorkWhereInput = {
     track: filters.track && isTrack(filters.track) ? filters.track : undefined,
     score: filters.scoreStatus === "scored" ? { not: null } : filters.scoreStatus === "unscored" ? null : undefined,
@@ -52,7 +73,9 @@ export async function getAdminWorks(filters: AdminWorkFilters = {}) {
 
   return prisma.work.findMany({
     where,
-    orderBy: { createdAt: "desc" }
+    orderBy: { createdAt: "desc" },
+    take,
+    skip: getAdminWorksSkip(filters, take)
   });
 }
 

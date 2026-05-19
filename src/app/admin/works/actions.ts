@@ -28,7 +28,7 @@ export async function saveWorkEvaluation(formData: FormData) {
   const privateCommentValue = formData.get("privateComment");
 
   await updateWork(workId, {
-    score: scoreValue === "" || scoreValue === null ? null : Number(scoreValue),
+    score: scoreValue,
     privateComment: typeof privateCommentValue === "string" ? privateCommentValue : ""
   });
 
@@ -46,6 +46,6 @@ export async function toggleWorkFlag(formData: FormData) {
     throw new Error("Unsupported flag");
   }
 
-  await updateWork(workId, { [field]: value === "true" });
+  await updateWork(workId, { [field]: value });
   revalidatePath("/admin/works");
 }

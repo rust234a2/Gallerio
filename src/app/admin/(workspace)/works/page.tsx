@@ -12,7 +12,7 @@ function buildWorkHref(params: AdminWorksSearchParams, workId: string) {
 
   for (const [key, value] of Object.entries(params)) {
     if (value && key !== "work") {
-      nextParams.set(key, value);
+      nextParams.set(key, String(value));
     }
   }
 

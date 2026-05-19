@@ -27,4 +27,4 @@ export const workAdminUpdateSchema = z.object({
 });
 
 export type SubmissionInput = z.infer<typeof submissionSchema>;
-export type WorkAdminUpdateInput = z.infer<typeof workAdminUpdateSchema>;
+export type WorkAdminUpdateInput = z.input<typeof workAdminUpdateSchema>;
