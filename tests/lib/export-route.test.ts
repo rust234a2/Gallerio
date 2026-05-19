@@ -23,7 +23,7 @@ describe("admin export route", () => {
     const response = await GET();
 
     expect(findMany).toHaveBeenCalledWith({
-      orderBy: { createdAt: "asc" },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       take: 10000
     });
     expect(response.headers.get("x-admin-export-limit")).toBe("10000");

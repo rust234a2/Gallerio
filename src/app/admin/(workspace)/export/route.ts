@@ -9,7 +9,7 @@ export async function GET() {
   await requireAdmin();
 
   const works = await prisma.work.findMany({
-    orderBy: { createdAt: "asc" },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     // MVP export is capped to keep memory use bounded while retaining deterministic output.
     take: ADMIN_EXPORT_LIMIT
   });
