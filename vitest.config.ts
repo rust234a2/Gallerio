@@ -4,7 +4,15 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "jsdom",
-    exclude: ["**/node_modules/**", "**/dist/**", "tests/e2e/**"],
+    exclude: [
+      "**/.next/**",
+      "**/.superpowers/**",
+      "**/.worktrees/**",
+      "**/coverage/**",
+      "**/dist/**",
+      "**/node_modules/**",
+      "tests/e2e/**"
+    ],
     globals: true,
     setupFiles: ["./tests/setup.ts"],
     coverage: {

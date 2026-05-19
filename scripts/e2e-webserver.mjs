@@ -4,7 +4,10 @@ import { join } from "node:path";
 const root = process.cwd();
 const env = {
   ...process.env,
+  ADMIN_PASSWORD: "admin123456",
+  ADMIN_USERNAME: "admin",
   DATABASE_URL: "file:./e2e.db",
+  SESSION_SECRET: "e2e-session-secret-for-gallerio-tests",
   UPLOAD_DIR: "./tmp-e2e-uploads"
 };
 
