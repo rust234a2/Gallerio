@@ -24,8 +24,13 @@ Change the default administrator credentials and `SESSION_SECRET` before using r
 - `npm run lint`: run ESLint.
 - `npm run build`: create a production Next.js build.
 - `npm run test:e2e`: run Playwright end-to-end tests.
+- `docker compose up -d --build`: build and start the production container.
 
 End-to-end tests use an isolated SQLite database at `prisma/e2e.db` and isolated uploads at `tmp-e2e-uploads`, then leave local development data in `prisma/dev.db` untouched.
+
+## Deployment
+
+For VPS deployment with Docker Compose, SQLite persistence, local uploads, Nginx, and HTTPS, see [docs/deployment.md](docs/deployment.md).
 
 ## Key Rules
 
