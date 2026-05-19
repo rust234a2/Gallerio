@@ -1,17 +1,17 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
+import { buildCsv } from "@/lib/csv";
 import { prisma } from "@/lib/db";
 
-function csvCell(value: unknown) {
-  const text = value === null || value === undefined ? "" : String(value);
-  return `"${text.replaceAll('"', '""')}"`;
-}
+const ADMIN_EXPORT_LIMIT = 10000;
 
 export async function GET() {
   await requireAdmin();
 
   const works = await prisma.work.findMany({
-    orderBy: { createdAt: "asc" }
+    orderBy: { createdAt: "asc" },
+    // MVP export is capped to keep memory use bounded while retaining deterministic output.
+    take: ADMIN_EXPORT_LIMIT
   });
 
   const header = [
@@ -27,28 +27,25 @@ export async function GET() {
     "isSelected",
     "createdAt"
   ];
-  const rows = works.map((work) =>
-    [
-      work.submissionCode,
-      work.title,
-      work.track,
-      work.authorName,
-      work.contact,
-      work.score,
-      work.privateComment,
-      work.isStarred,
-      work.allowHomepageDisplay,
-      work.isSelected,
-      work.createdAt.toISOString()
-    ]
-      .map(csvCell)
-      .join(",")
-  );
+  const rows = works.map((work) => [
+    work.submissionCode,
+    work.title,
+    work.track,
+    work.authorName,
+    work.contact,
+    work.score,
+    work.privateComment,
+    work.isStarred,
+    work.allowHomepageDisplay,
+    work.isSelected,
+    work.createdAt.toISOString()
+  ]);
 
-  return new NextResponse([header.map(csvCell).join(","), ...rows].join("\n"), {
+  return new NextResponse(buildCsv([header, ...rows]), {
     headers: {
       "content-type": "text/csv; charset=utf-8",
-      "content-disposition": "attachment; filename=gallerio-works.csv"
+      "content-disposition": "attachment; filename=gallerio-works.csv",
+      "x-admin-export-limit": String(ADMIN_EXPORT_LIMIT)
     }
   });
 }
