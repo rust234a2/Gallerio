@@ -1,7 +1,7 @@
 import type { Work } from "@prisma/client";
 import Image from "next/image";
-import { Eye, EyeOff, Star, Trophy } from "lucide-react";
-import { saveWorkEvaluation, toggleWorkFlag } from "@/app/admin/works/actions";
+import { Eye, EyeOff, Star, Trash2, Trophy } from "lucide-react";
+import { deleteWorkAction, saveWorkEvaluation, toggleWorkFlag } from "@/app/admin/works/actions";
 import { TRACK_LABELS } from "@/lib/tracks";
 
 function ToggleForm({
@@ -96,6 +96,18 @@ export function WorkEditor({ work }: { work: Work }) {
           {work.isSelected ? "已入选" : "未入选"}
         </span>
       </div>
+
+      <form action={deleteWorkAction} className="admin-delete-form">
+        <input type="hidden" name="workId" value={work.id} />
+        <label>
+          <input name="confirmDelete" type="checkbox" required />
+          确认删除这件作品和照片文件
+        </label>
+        <button className="button danger" type="submit">
+          <Trash2 size={16} aria-hidden="true" />
+          删除作品
+        </button>
+      </form>
     </aside>
   );
 }

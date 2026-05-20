@@ -1,8 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { updateWork } from "@/lib/work-service";
+import { deleteWork, updateWork } from "@/lib/work-service";
 
 const FLAG_FIELDS = ["isStarred", "allowHomepageDisplay", "isSelected"] as const;
 
@@ -48,4 +49,23 @@ export async function toggleWorkFlag(formData: FormData) {
 
   await updateWork(workId, { [field]: value });
   revalidatePath("/admin/works");
+}
+
+export async function deleteWorkAction(formData: FormData) {
+  await requireAdmin();
+
+  const workId = getRequiredString(formData, "workId");
+  const confirmed = formData.get("confirmDelete") === "on";
+
+  if (!confirmed) {
+    throw new Error("Delete confirmation is required");
+  }
+
+  await deleteWork(workId);
+  revalidatePath("/");
+  revalidatePath("/gallery");
+  revalidatePath("/selected");
+  revalidatePath("/admin/works");
+  revalidatePath("/admin/ranking");
+  redirect("/admin/works");
 }

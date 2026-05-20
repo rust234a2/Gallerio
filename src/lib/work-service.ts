@@ -1,5 +1,6 @@
 import type { Prisma, Track, Work } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import { imageStorage } from "@/lib/local-storage";
 import { isTrack } from "@/lib/tracks";
 import { workAdminUpdateSchema, type WorkAdminUpdateInput } from "@/lib/validation";
 
@@ -111,6 +112,20 @@ export async function updateWork(workId: string, input: WorkAdminUpdateInput) {
     where: { id: workId },
     data: buildWorkUpdateData(input)
   });
+}
+
+export async function deleteWork(workId: string) {
+  const work = await prisma.work.findUnique({
+    where: { id: workId },
+    select: { imagePath: true }
+  });
+
+  if (!work) return;
+
+  await prisma.work.delete({
+    where: { id: workId }
+  });
+  await imageStorage.delete(work.imagePath);
 }
 
 type RankableWork = {
