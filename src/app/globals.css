@@ -192,13 +192,19 @@ textarea {
 }
 
 .public-photo-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 16px;
+  column-count: 3;
+  column-gap: 18px;
 }
 
 .public-photo-card {
   overflow: hidden;
+  display: inline-block;
+  width: 100%;
+  -webkit-column-break-inside: avoid;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  vertical-align: top;
+  margin: 0 0 18px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--paper);
@@ -207,8 +213,7 @@ textarea {
 .public-photo-card img {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
+  height: auto;
   background: var(--line);
 }
 
@@ -262,6 +267,16 @@ textarea {
   .public-hero h1,
   .public-title-block h1 {
     font-size: 42px;
+  }
+
+  .public-photo-grid {
+    column-count: 1;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 1080px) {
+  .public-photo-grid {
+    column-count: 2;
   }
 }
 
